@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Paisa Coach – Daily Expense Tracker</title>
+<meta name="claude:search" content="A strict, playful budgeting app in Pakistani rupees made for iPhone. Set monthly income and a savings goal, log daily expenses, and get a budget ring, daily limit, streaks, weekly chart and category donut. Strict mode warns before you overspend. Similar to a money manager or budget coach app.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#6c3df4">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap">
+<style>
+:root{--bg:#f4f0ff;--card:#fff;--ink:#231942;--mute:#6f6790;--line:#e3dcf7;--pri:#6c3df4;--ok:#12b886;--warn:#f59f00;--bad:#f03e3e;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#150f2e;--card:#221a4a;--ink:#f1edff;--mute:#a9a0d0;--line:#352b69;--pri:#9b7bff}}
+:root[data-theme="dark"]{--bg:#150f2e;--card:#221a4a;--ink:#f1edff;--mute:#a9a0d0;--line:#352b69;--pri:#9b7bff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:600 16px/1.4 Nunito,system-ui,-apple-system,sans-serif;padding-bottom:120px}
+.wrap{max-width:480px;margin:0 auto;padding:12px 16px}
+h1{font-size:24px;font-weight:900;margin:4px 0}
+h2{font-size:17px;font-weight:900;margin:0 0 10px}
+.card{background:var(--card);border-radius:22px;padding:16px;margin-top:14px;box-shadow:0 2px 0 var(--line)}
+.mute{color:var(--mute);font-size:14px}
+.top{display:flex;justify-content:space-between;align-items:center}
+.top button{background:var(--card);border:0;border-radius:12px;width:44px;height:44px;font-size:18px;color:var(--ink)}
+.mon{font-weight:900;font-size:17px}
+input,button{font:inherit;color:var(--ink)}
+input[type=text],input[type=number],input[type=date]{width:100%;font-size:16px;background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:12px;min-height:48px}
+input:focus,button:focus-visible{outline:3px solid var(--pri);outline-offset:1px}
+.pri{width:100%;min-height:52px;border:0;border-radius:16px;background:var(--pri);color:#fff;font-weight:900;font-size:17px}
+.pri.warn{background:var(--bad)}
+.ringbox{position:relative;width:230px;height:230px;margin:6px auto}
+.ringbox svg{transform:rotate(-90deg)}
+.ringc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.mood{font-size:54px;line-height:1;transition:transform .3s}
+.ringc b{font-size:26px;font-weight:900}
+.pop{animation:pop .5s}@keyframes pop{40%{transform:scale(1.35) rotate(-8deg)}}
+.shake{animation:shake .4s}@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.bar{height:16px;background:var(--line);border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:9px;transition:width .4s,background .3s}
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.chip{border:2px solid var(--line);background:var(--bg);border-radius:14px;padding:8px 2px;text-align:center;font-size:12px;min-height:58px}
+.chip span{display:block;font-size:22px}
+.chip.on{border-color:var(--pri);background:var(--pri);color:#fff}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--bg);border-radius:16px;padding:12px}
+.stat b{display:block;font-size:20px;font-weight:900}
+.row{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:2px solid var(--line)}
+.row:first-of-type{border-top:0}
+.row .e{font-size:26px;width:36px;text-align:center}
+.row .m{flex:1;min-width:0}
+.row .m small{display:block;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.neg{color:var(--bad);font-weight:900}.pos{color:var(--ok);font-weight:900}
+.x{background:none;border:0;font-size:18px;min-width:44px;min-height:44px;color:var(--mute)}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:2px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);align-items:center;padding:6px 6px calc(8px + env(safe-area-inset-bottom,0px));z-index:5}
+.tabs button{background:none;border:0;min-height:48px;font-size:11px;font-weight:800;color:var(--mute)}
+.tabs button span{display:block;font-size:22px}
+.tabs button.on{color:var(--pri)}
+.tabs .fab{width:62px;height:62px;border-radius:50%;background:var(--pri);color:#fff;font-size:34px;font-weight:900;margin:-30px auto 0;box-shadow:0 6px 0 rgba(0,0,0,.18);min-height:62px}
+.sheet{position:fixed;inset:0;background:rgba(20,10,50,.55);display:none;align-items:flex-end;z-index:10}
+.sheet.open{display:flex}
+.sheet>div{background:var(--card);width:100%;max-width:480px;margin:0 auto;border-radius:26px 26px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));max-height:92%;overflow:auto}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.seg button{min-height:46px;border:2px solid var(--line);background:var(--bg);border-radius:14px;font-weight:900}
+.seg button.on{background:var(--pri);border-color:var(--pri);color:#fff}
+#amt{font-size:34px;font-weight:900;text-align:center}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);transform:translate(-50%,-120px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:16px;z-index:20;transition:transform .3s;max-width:90%;text-align:center}
+#toast.show{transform:translate(-50%,0)}
+.view{display:none}.view.on{display:block}
+input[type=range]{width:100%;accent-color:var(--pri);height:44px}
+.tg{display:flex;justify-content:space-between;align-items:center;min-height:48px}
+.tg button{width:62px;height:36px;border-radius:18px;border:0;background:var(--line);position:relative}
+.tg button i{position:absolute;top:4px;left:4px;width:28px;height:28px;border-radius:50%;background:#fff;transition:left .2s}
+.tg button.on{background:var(--ok)}.tg button.on i{left:30px}
+.leg{display:flex;align-items:center;gap:8px;margin:6px 0}.leg u{width:14px;height:14px;border-radius:5px;display:block}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><button id="prev" aria-label="Previous month">‹</button><div class="mon" id="mon"></div><button id="next" aria-label="Next month">›</button></div>
+
+  <section class="view on" id="v-today">
+    <div class="card" style="text-align:center">
+      <div class="ringbox"><svg width="230" height="230" viewBox="0 0 230 230"><circle cx="115" cy="115" r="98" fill="none" stroke="var(--line)" stroke-width="26"/><circle id="ring" cx="115" cy="115" r="98" fill="none" stroke="var(--ok)" stroke-width="26" stroke-linecap="round" stroke-dasharray="616" stroke-dashoffset="616" style="transition:stroke-dashoffset .6s,stroke .3s"/></svg>
+      <div class="ringc"><div class="mood" id="mood">😎</div><b id="left"></b><span class="mute">left to spend</span></div></div>
+      <div class="mute" id="coach"></div>
+    </div>
+    <div class="card" id="todayCard">
+      <h2>Today’s limit</h2>
+      <div class="bar"><i id="tbar" style="width:0"></i></div>
+      <div class="mute" style="margin-top:8px" id="tline"></div>
+    </div>
+    <div class="grid2" style="margin-top:14px">
+      <div class="stat">🔥 Streak<b id="streak"></b><span class="mute">days within limit</span></div>
+      <div class="stat">💸 Spent<b id="spent"></b><span class="mute" id="of"></span></div>
+    </div>
+    <div class="card"><h2>🐷 Savings goal</h2><div class="bar"><i id="sbar" style="width:0;background:var(--pri)"></i></div><div class="mute" style="margin-top:8px" id="sline"></div></div>
+    <div class="card"><h2>Last 7 days</h2><div id="week"></div></div>
+  </section>
+
+  <section class="view" id="v-ins">
+    <div class="card"><h2>Where your money went</h2><div id="donut" style="text-align:center"></div><div id="legend"></div></div>
+  </section>
+
+  <section class="view" id="v-hist"><div class="card"><h2>Entries</h2><div id="list"></div></div></section>
+
+  <section class="view" id="v-plan">
+    <div class="card"><h2>Your plan</h2>
+      <label class="mute" for="inc">Monthly income (Rs)</label>
+      <input id="inc" type="number" inputmode="numeric" style="margin:6px 0 14px">
+      <label class="mute" for="pct">Save first: <b id="pctv"></b>% of income</label>
+      <input id="pct" type="range" min="0" max="60" step="5">
+      <div class="stat" id="plansum" style="margin-top:10px"></div>
+    </div>
+    <div class="card"><div class="tg"><div>🔒 Strict mode<div class="mute">Warns before any spend that breaks your limit</div></div><button id="strict" aria-label="Strict mode"><i></i></button></div></div>
+    <p class="mute" style="text-align:center">Saved on this iPhone only. Clearing Safari data removes it.</p>
+  </section>
+</div>
+
+<nav class="tabs">
+  <button data-v="today" class="on"><span>🏠</span>Today</button>
+  <button data-v="ins"><span>🍩</span>Insights</button>
+  <button class="fab" id="fab" aria-label="Add entry">+</button>
+  <button data-v="hist"><span>🧾</span>History</button>
+  <button data-v="plan"><span>🎯</span>Plan</button>
+</nav>
+
+<div class="sheet" id="sheet"><div>
+  <div class="seg"><button id="tEx" class="on">Expense</button><button id="tIn">Extra income</button></div>
+  <input id="amt" type="number" inputmode="decimal" placeholder="Rs 0" aria-label="Amount">
+  <div class="chips" id="chips" style="margin:12px 0"></div>
+  <input id="note" type="text" placeholder="Note (optional)" aria-label="Note" style="margin-bottom:10px">
+  <input id="date" type="date" aria-label="Date" style="margin-bottom:12px">
+  <div id="warn" class="mute" style="color:var(--bad);margin-bottom:10px"></div>
+  <button class="pri" id="add">Add entry</button>
+  <button class="x" id="close" style="width:100%">Cancel</button>
+</div></div>
+<div id="toast" role="status"></div>
+
+<script>
+const CATS=[["Rent","🏠"],["Groceries","🛒"],["Food out","🍔"],["Transport","🚗"],["Bills","💡"],["Health","💊"],["Shopping","🛍️"],["Education","📚"],["Family","👨‍👩‍👧"],["Fun","🎮"],["Other","✨"],["Income","💰"]];
+const EM=Object.fromEntries(CATS),COL=["#6c3df4","#12b886","#f59f00","#f03e3e","#1c7ed6","#e64980","#74b816","#0c8599","#9c36b5","#fd7e14","#868e96"];
+const KEY="pkr-expense-tracker-v1";
+let S={income:200000,savePct:20,strict:true,tx:[]};
+try{const r=localStorage.getItem(KEY);if(r){const p=JSON.parse(r);if(p&&Array.isArray(p.tx))S=Object.assign(S,p)}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const rs=n=>"Rs "+Math.round(n).toLocaleString("en-IN");
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const now=new Date(),todayS=iso(now);
+let M=todayS.slice(0,7),type="ex",cat="Groceries",pending=false;
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const sum=a=>a.reduce((s,t)=>s+t.amt,0);
+
+function calc(m){
+  const [y,mo]=m.split("-").map(Number),dim=new Date(y,mo,0).getDate(),cur=m==todayS.slice(0,7);
+  const tx=S.tx.filter(t=>t.date.startsWith(m)),ex=tx.filter(t=>t.type=="ex");
+  const income=S.income+sum(tx.filter(t=>t.type=="in")),goal=S.income*S.savePct/100,spendable=income-goal;
+  const spent=sum(ex),todaySpent=sum(ex.filter(t=>t.date==todayS)),dayLimit=spendable/dim;
+  const dl=cur?dim-now.getDate()+1:1,allow=cur?Math.max(0,(spendable-(spent-todaySpent))/dl):dayLimit;
+  return{tx,ex,income,goal,spendable,spent,todaySpent,dayLimit,allow,left:spendable-spent,cur,dim};
+}
+const daySpent=d=>sum(S.tx.filter(t=>t.type=="ex"&&t.date==d));
+function streak(lim){
+  if(!S.tx.length)return 0;const first=S.tx.map(t=>t.date).sort()[0];let n=0;
+  for(let d=new Date(now),i=0;iso(d)>=first&&i<400;d.setDate(d.getDate()-1),i++){if(daySpent(iso(d))>lim+1)break;n++}return n;
+}
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("show"),2600)}
+
+function render(){
+  const c=calc(M),pct=c.spendable>0?c.spent/c.spendable:1,col=pct>=1?"var(--bad)":pct>=.8?"var(--warn)":"var(--ok)";
+  $("mon").textContent=new Date(M+"-01T00:00").toLocaleDateString("en-GB",{month:"long",year:"numeric"});
+  $("left").textContent=rs(c.left);$("left").style.color=c.left<0?"var(--bad)":"";
+  $("ring").style.strokeDashoffset=616*(1-Math.min(1,pct));$("ring").style.stroke=col;
+  const mood=pct<.6?"😎":pct<.85?"🙂":pct<1?"😬":"🤯";
+  if($("mood").textContent!=mood){$("mood").textContent=mood;$("mood").classList.remove("pop");void $("mood").offsetWidth;$("mood").classList.add("pop")}
+  const tp=c.allow>0?c.todaySpent/c.allow:(c.todaySpent>0?2:0),over=c.cur&&c.todaySpent>c.allow+1;
+  $("tbar").style.width=Math.min(100,tp*100)+"%";$("tbar").style.background=over?"var(--bad)":tp>.7?"var(--warn)":"var(--ok)";
+  $("todayCard").style.display=c.cur?"":"none";
+  $("tline").textContent=rs(c.todaySpent)+" of "+rs(c.allow)+" today";
+  $("coach").textContent=c.left<0?"Budget blown. Your savings goal is now at risk.":over?"Over today’s limit. Tomorrow’s allowance shrinks.":!c.cur?"Past month: "+Math.round(pct*100)+"% of budget used.":c.todaySpent==0?"Fresh day. "+rs(c.allow)+" to play with.":tp>.7?"Careful, nearly at today’s limit.":"Nice and steady. Keep it up.";
+  $("streak").textContent=streak(c.dayLimit);
+  $("spent").textContent=rs(c.spent);$("of").textContent="of "+rs(c.spendable)+" budget";
+  const saved=Math.max(0,c.income-c.spent);$("sbar").style.width=Math.min(100,c.goal?saved/c.goal*100:100)+"%";
+  $("sline").textContent="Goal "+rs(c.goal)+" · on track to keep "+rs(saved);
+  // week chart
+  const days=[];for(let i=6;i>=0;i--){const d=new Date(now);d.setDate(d.getDate()-i);days.push([iso(d),d.toLocaleDateString("en-GB",{weekday:"narrow"}),daySpent(iso(d))])}
+  const lim=calc(todayS.slice(0,7)).dayLimit,mx=Math.max(lim*1.3,...days.map(d=>d[2]),1);
+  $("week").innerHTML=`<svg viewBox="0 0 320 150" width="100%" role="img" aria-label="Spending over the last 7 days">`+days.map((d,i)=>{const h=d[2]/mx*100,x=8+i*45;return`<rect x="${x}" y="${110-h}" width="30" height="${Math.max(h,2)}" rx="8" fill="${d[2]>lim+1?"#f03e3e":"#12b886"}" opacity="${d[0]==todayS?1:.7}"/><text x="${x+15}" y="132" text-anchor="middle" font-size="12" fill="var(--mute)" font-weight="800">${d[1]}</text>`}).join("")+`<line x1="0" x2="320" y1="${110-lim/mx*100}" y2="${110-lim/mx*100}" stroke="var(--pri)" stroke-width="2" stroke-dasharray="5 4"/></svg><div class="mute">Dashed line = your daily limit (${rs(lim)})</div>`;
+  // donut
+  const by={};c.ex.forEach(t=>by[t.cat]=(by[t.cat]||0)+t.amt);const rows=Object.entries(by).sort((a,b)=>b[1]-a[1]);
+  let off=0;const R=70,C=2*Math.PI*R;
+  $("donut").innerHTML=rows.length?`<svg viewBox="0 0 200 200" width="220"><g transform="rotate(-90 100 100)">`+rows.map(([k,v],i)=>{const l=v/c.spent*C,s=`<circle cx="100" cy="100" r="${R}" fill="none" stroke="${COL[i%COL.length]}" stroke-width="34" stroke-dasharray="${l} ${C-l}" stroke-dashoffset="${-off}"/>`;off+=l;return s}).join("")+`</g><text x="100" y="106" text-anchor="middle" font-size="18" font-weight="900" fill="var(--ink)">${rs(c.spent)}</text></svg>`:'<div class="mute">No spending yet this month. Tap + to add your first expense.</div>';
+  $("legend").innerHTML=rows.map(([k,v],i)=>`<div class="leg"><u style="background:${COL[i%COL.length]}"></u><span style="flex:1">${EM[k]||"✨"} ${esc(k)}</span><b>${rs(v)}</b><span class="mute">${Math.round(v/c.spent*100)}%</span></div>`).join("");
+  // list
+  const tx=[...c.tx].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+  $("list").innerHTML=tx.length?tx.map(t=>`<div class="row"><div class="e">${EM[t.cat]||"✨"}</div><div class="m">${esc(t.cat)}${t.note?" · "+esc(t.note):""}<small>${new Date(t.date+"T00:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})}${t.over?" · ⚠️ over limit":""}</small></div><span class="${t.type=="ex"?"neg":"pos"}">${t.type=="ex"?"−":"+"}${rs(t.amt)}</span><button class="x" onclick="del(${t.id})" aria-label="Delete entry">✕</button></div>`).join(""):'<div class="mute">Nothing logged this month. Tap + to start.</div>';
+  planSum();
+}
+function planSum(){const c=calc(todayS.slice(0,7));$("plansum").innerHTML=`Save <b>${rs(c.goal)}</b><br>Spend <b>${rs(c.spendable)}</b> (about <b>${rs(c.dayLimit)}</b> a day)`}
+window.del=id=>{S.tx=S.tx.filter(t=>t.id!==id);save();render()};
+
+// nav
+document.querySelectorAll(".tabs [data-v]").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tabs [data-v]").forEach(x=>x.classList.toggle("on",x==b));document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id=="v-"+b.dataset.v));scrollTo(0,0)});
+const shift=n=>{const [y,m]=M.split("-").map(Number),d=new Date(y,m-1+n,1);M=iso(d).slice(0,7);render()};
+$("prev").onclick=()=>shift(-1);$("next").onclick=()=>shift(1);
+
+// sheet
+$("chips").innerHTML=CATS.slice(0,11).map(([k,e])=>`<button class="chip" data-c="${k}"><span>${e}</span>${k}</button>`).join("");
+function pick(k){cat=k;document.querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",c.dataset.c==k))}
+document.querySelectorAll(".chip").forEach(c=>c.onclick=()=>pick(c.dataset.c));pick(cat);
+function setType(t){type=t;$("tEx").classList.toggle("on",t=="ex");$("tIn").classList.toggle("on",t=="in");$("chips").style.display=t=="in"?"none":"grid";reset()}
+function reset(){pending=false;$("warn").textContent="";$("add").textContent="Add entry";$("add").classList.remove("warn")}
+$("tEx").onclick=()=>setType("ex");$("tIn").onclick=()=>setType("in");$("amt").oninput=reset;
+$("fab").onclick=()=>{$("date").value=todayS;$("sheet").classList.add("open");setTimeout(()=>$("amt").focus(),50)};
+const closeS=()=>{$("sheet").classList.remove("open");$("amt").value="";$("note").value="";reset()};
+$("close").onclick=closeS;$("sheet").onclick=e=>{if(e.target==$("sheet"))closeS()};
+$("add").onclick=()=>{
+  const a=parseFloat($("amt").value),date=$("date").value||todayS;
+  if(!(a>0)){$("warn").textContent="Enter an amount greater than zero.";return}
+  let over=false;
+  if(type=="ex"){const c=calc(date.slice(0,7));
+    const dayOver=date==todayS&&c.todaySpent+a>c.allow+1,monOver=c.spent+a>c.spendable;over=dayOver||monOver;
+    if(over&&S.strict&&!pending){pending=true;$("warn").textContent=monOver?"This pushes you "+rs(c.spent+a-c.spendable)+" past your monthly budget and into your savings.":"This breaks today’s limit by "+rs(c.todaySpent+a-c.allow)+".";$("add").textContent="Add anyway";$("add").classList.add("warn");$("add").classList.remove("shake");void $("add").offsetWidth;$("add").classList.add("shake");return}}
+  S.tx.push({id:Date.now()+Math.random(),date,amt:a,type,cat:type=="in"?"Income":cat,note:$("note").value.trim(),over});
+  save();closeS();M=date.slice(0,7);render();
+  toast(type=="in"?"💰 Income added":over?"⚠️ Logged. Try to make up for it tomorrow.":["✅ Logged. Nice and honest.","🪙 Got it. Every rupee counts.","👍 Added. Stay on track."][Math.floor(Math.random()*3)]);
+};
+
+// plan
+$("inc").value=S.income;$("pct").value=S.savePct;$("pctv").textContent=S.savePct;
+$("inc").oninput=()=>{const n=parseFloat($("inc").value);if(n>=0){S.income=n;save();render()}};
+$("pct").oninput=()=>{S.savePct=+$("pct").value;$("pctv").textContent=S.savePct;save();render()};
+const sync=()=>$("strict").classList.toggle("on",S.strict);sync();
+$("strict").onclick=()=>{S.strict=!S.strict;save();sync();toast(S.strict?"🔒 Strict mode on":"Strict mode off")};
+render();
+</script>
+</body>
+</html>
